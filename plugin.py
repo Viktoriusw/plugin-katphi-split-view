@@ -4,6 +4,12 @@ Split View Plugin - Fixed side panel with custom web page
 Allows users to keep a webpage visible while browsing in other tabs
 """
 
+try:
+    from split_view_i18n import tr
+except ImportError:  # carpeta del plugin aún fuera de sys.path
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    from split_view_i18n import tr
 from plugins.plugin_base import PluginBase, PluginMetadata
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                                QPushButton, QLineEdit, QSplitter, QFrame,
@@ -100,17 +106,17 @@ class SplitViewWidget(QWidget):
         # Navigation Buttons
         self.btn_back = QPushButton(QIcon("icons/back.svg"), "")
         self.btn_back.setFixedSize(24, 24)
-        self.btn_back.setToolTip("Back")
+        self.btn_back.setToolTip(tr("Back"))
         self.btn_back.clicked.connect(lambda: self.web_view.back())
 
         self.btn_forward = QPushButton(QIcon("icons/forward.svg"), "")
         self.btn_forward.setFixedSize(24, 24)
-        self.btn_forward.setToolTip("Forward")
+        self.btn_forward.setToolTip(tr("Forward"))
         self.btn_forward.clicked.connect(lambda: self.web_view.forward())
 
         self.btn_reload = QPushButton(QIcon("icons/refresh.svg"), "")
         self.btn_reload.setFixedSize(24, 24)
-        self.btn_reload.setToolTip("Reload")
+        self.btn_reload.setToolTip(tr("Reload"))
         self.btn_reload.clicked.connect(lambda: self.web_view.reload())
 
         toolbar_layout.addWidget(self.btn_back)
@@ -119,7 +125,7 @@ class SplitViewWidget(QWidget):
 
         # Address Bar
         self.url_input = QLineEdit()
-        self.url_input.setPlaceholderText("Enter URL...")
+        self.url_input.setPlaceholderText(tr("Enter URL..."))
         self.url_input.returnPressed.connect(self._on_url_input_return)
         # Style it like a pill
         self.url_input.setStyleSheet("""
@@ -151,7 +157,7 @@ class SplitViewWidget(QWidget):
         # Close Button
         self.btn_close = QPushButton(QIcon("icons/ide_close.svg"), "")
         self.btn_close.setFixedSize(24, 24)
-        self.btn_close.setToolTip("Close Split View")
+        self.btn_close.setToolTip(tr("Close Split View"))
         self.btn_close.clicked.connect(self.close_requested.emit)
         # Make it red on hover
         self.btn_close.setStyleSheet("""
@@ -259,27 +265,27 @@ class SplitViewWidget(QWidget):
         current_url = self.web_view.url().toString()
 
         if link_url and link_url not in ("", "about:blank"):
-            open_tab_action = QAction(QIcon("icons/newtab.svg"), "Abrir enlace en nueva pestaña", self)
+            open_tab_action = QAction(QIcon("icons/newtab.svg"), tr("Abrir enlace en nueva pestaña"), self)
             open_tab_action.triggered.connect(lambda: self.open_in_new_tab.emit(link_url))
             menu.addAction(open_tab_action)
             menu.addSeparator()
-        open_current_action = QAction(QIcon("icons/newtab.svg"), "Abrir página actual en nueva pestaña", self)
+        open_current_action = QAction(QIcon("icons/newtab.svg"), tr("Abrir página actual en nueva pestaña"), self)
         open_current_action.triggered.connect(lambda: self.open_in_new_tab.emit(current_url))
         menu.addAction(open_current_action)
 
         menu.addSeparator()
 
-        back_action = QAction(QIcon("icons/back.svg"), "Atrás", self)
+        back_action = QAction(QIcon("icons/back.svg"), tr("Atrás"), self)
         back_action.setEnabled(self.web_view.history().canGoBack())
         back_action.triggered.connect(self.web_view.back)
         menu.addAction(back_action)
 
-        forward_action = QAction(QIcon("icons/forward.svg"), "Adelante", self)
+        forward_action = QAction(QIcon("icons/forward.svg"), tr("Adelante"), self)
         forward_action.setEnabled(self.web_view.history().canGoForward())
         forward_action.triggered.connect(self.web_view.forward)
         menu.addAction(forward_action)
 
-        reload_action = QAction(QIcon("icons/refresh.svg"), "Recargar", self)
+        reload_action = QAction(QIcon("icons/refresh.svg"), tr("Recargar"), self)
         reload_action.triggered.connect(self.web_view.reload)
         menu.addAction(reload_action)
 
@@ -301,46 +307,46 @@ class SplitViewSettingsWidget(QWidget):
         layout = QVBoxLayout(self)
 
         # Title
-        title = QLabel("<h2>Split View Settings</h2>")
+        title = QLabel(tr("<h2>Split View Settings</h2>"))
         layout.addWidget(title)
 
         # Description
         desc = QLabel(
-            "The Split View plugin allows you to keep a webpage visible "
+            tr("The Split View plugin allows you to keep a webpage visible "
             "while browsing in other tabs. It appears as a clean, borderless "
-            "browser tab alongside your main tabs."
+            "browser tab alongside your main tabs.")
         )
         desc.setWordWrap(True)
         layout.addWidget(desc)
 
         # Status
-        status_group = QGroupBox("Plugin Status")
+        status_group = QGroupBox(tr("Plugin Status"))
         status_layout = QVBoxLayout()
 
         status_info = QLabel(
-            f"<b>Status:</b> {'Enabled' if self.plugin.is_active() else 'Disabled'}"
+            tr("<b>Status:</b> {value}", value='Enabled' if self.plugin.is_active() else 'Disabled')
         )
         status_layout.addWidget(status_info)
 
         if self.plugin.is_active():
             active_info = QLabel(
-                f"<b>Split View Visible:</b> {'Yes' if self.plugin.split_view_visible else 'No'}"
+                tr("<b>Split View Visible:</b> {value}", value='Yes' if self.plugin.split_view_visible else 'No')
             )
             status_layout.addWidget(active_info)
 
             if self.plugin.split_view_widget:
                 current_url = self.plugin.split_view_widget.get_current_url()
-                url_info = QLabel(f"<b>Current URL:</b> {current_url}")
+                url_info = QLabel(tr("<b>Current URL:</b> {current_url}", current_url=current_url))
                 url_info.setWordWrap(True)
                 status_layout.addWidget(url_info)
         status_group.setLayout(status_layout)
         layout.addWidget(status_group)
 
         # URL Management
-        url_group = QGroupBox("Change Split View URL")
+        url_group = QGroupBox(tr("Change Split View URL"))
         url_layout = QVBoxLayout()
 
-        url_layout.addWidget(QLabel("Enter a new URL to load in the split view:"))
+        url_layout.addWidget(QLabel(tr("Enter a new URL to load in the split view:")))
 
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText("https://example.com")
@@ -354,12 +360,12 @@ class SplitViewSettingsWidget(QWidget):
         button_layout = QHBoxLayout()
 
         load_url_btn = QPushButton(QIcon("icons/link.svg"), "")
-        load_url_btn.setToolTip("Load URL")
+        load_url_btn.setToolTip(tr("Load URL"))
         load_url_btn.clicked.connect(self.load_url_in_split_view)
         button_layout.addWidget(load_url_btn)
 
         save_default_btn = QPushButton(QIcon("icons/ide_save.svg"), "")
-        save_default_btn.setToolTip("Save as Default")
+        save_default_btn.setToolTip(tr("Save as Default"))
         save_default_btn.clicked.connect(self.save_as_default)
         button_layout.addWidget(save_default_btn)
 
@@ -369,15 +375,15 @@ class SplitViewSettingsWidget(QWidget):
         layout.addWidget(url_group)
 
         # Usage instructions
-        usage_group = QGroupBox("How to Use")
+        usage_group = QGroupBox(tr("How to Use"))
         usage_layout = QVBoxLayout()
 
         instructions = QLabel(
-            "1. Click the split button in the right sidebar to toggle split view<br>"
+            tr("1. Click the split button in the right sidebar to toggle split view<br>"
             "2. The page will appear as a clean, borderless tab<br>"
             "3. Navigate normally in your other tabs<br>"
             "4. The split view stays visible and synchronized<br>"
-            "5. Click the split button again to hide it"
+            "5. Click the split button again to hide it")
         )
         instructions.setWordWrap(True)
         usage_layout.addWidget(instructions)
@@ -390,14 +396,14 @@ class SplitViewSettingsWidget(QWidget):
         """Load URL in split view"""
         url = self.url_input.text().strip()
         if not url:
-            QMessageBox.warning(self, "No URL", "Please enter a URL")
+            QMessageBox.warning(self, tr("No URL"), tr("Please enter a URL"))
             return
         if self.plugin.split_view_widget:
             self.plugin.split_view_widget.load_url(url)
-            QMessageBox.information(self, "Success", f"Loading: {url}")
+            QMessageBox.information(self, tr("Success"), tr("Loading: {url}", url=url))
         else:
-            QMessageBox.warning(self, "Split View Not Active", 
-                              "Please enable split view first by clicking the sidebar button")
+            QMessageBox.warning(self, tr("Split View Not Active"), 
+                              tr("Please enable split view first by clicking the sidebar button"))
     def save_as_default(self):
         """Save current URL as default"""
         url = self.url_input.text().strip()
@@ -406,8 +412,8 @@ class SplitViewSettingsWidget(QWidget):
             settings.setValue("last_url", url)
             QMessageBox.information(
                 self,
-                "Success",
-                f"Default URL saved: {url}"
+                tr("Success"),
+                tr("Default URL saved: {url}", url=url)
             )
 
 
@@ -436,8 +442,8 @@ class SplitViewPlugin(PluginBase):
             name="Split View",
             version="2.1.1",
             author="Tellectus Team",
-            description="Keep a webpage visible as a clean, borderless tab with full navigation integration. "
-                       "Click the split view to control it with browser's back/forward buttons and URL bar.",
+            description=tr("Keep a webpage visible as a clean, borderless tab with full navigation integration. "
+                       "Click the split view to control it with browser's back/forward buttons and URL bar."),
             min_browser_version="1.0.0",
             max_browser_version="999.0.0",
             dependencies=[],
@@ -507,9 +513,9 @@ class SplitViewPlugin(PluginBase):
             if hasattr(self.browser, "add_new_tab"):
                 self.browser.add_new_tab(url)
                 return
-            print(f"[SplitView] No se encontró método para abrir nueva pestaña. URL: {url}")
+            print(tr("[SplitView] No se encontró método para abrir nueva pestaña. URL: {url}", url=url))
         except Exception as e:
-            print(f"[SplitView] Error al abrir en nueva pestaña: {e}")
+            print(tr("[SplitView] Error al abrir en nueva pestaña: {e}", e=e))
     def shutdown(self) -> bool:
         """Shutdown the plugin"""
         try:
@@ -550,6 +556,77 @@ class SplitViewPlugin(PluginBase):
     def get_settings_widget(self):
         """Return settings widget"""
         return SplitViewSettingsWidget(self)
+
+    # ------------------------------------------------------------------
+    # Asistente y control por voz
+    # ------------------------------------------------------------------
+
+    _NUMBERS = {"uno": 1, "una": 1, "primera": 1, "dos": 2, "segunda": 2, "tres": 3, "tercera": 3,
+                "cuatro": 4, "cuarta": 4, "cinco": 5, "quinta": 5, "seis": 6, "sexta": 6,
+                "siete": 7, "septima": 7, "ocho": 8, "octava": 8, "nueve": 9, "novena": 9,
+                "diez": 10, "decima": 10}
+
+    def get_assistant_tools(self):
+        """«Pon la pestaña 2 al lado», «cierra la vista dividida»..."""
+        if self.split_view_widget is None:
+            return []
+        side = r"(?:al lado|a un lado|a la derecha|en (?:la )?vista dividida|en paralelo)"
+        return [{
+            "tag": "split",
+            "name": "Split View",
+            "prompt": ("Split View plugin (a second web page beside the current one):\n"
+                       "- <split>tab 2</split> shows tab 2 beside the current tab; <split>current</split> the current page.\n"
+                       "- <split>url https://...</split> opens that address beside the current tab.\n"
+                       "- <split>close</split> closes the side view; <split>show</split> shows it again."),
+            "run": self._assistant_run,
+            "direct_llm": False,
+            "direct": [
+                (rf"(?:pon|abre|muestra|coloca)(?:me)? (?:la )?(?:pestana|tab) (?:numero )?(\w+) {side}", "tab {}"),
+                (rf"(?:pon|abre|muestra)(?:me)? la (\w+) pestana {side}", "tab {}"),
+                (rf"(?:pon|abre|muestra|deja)(?:me)? (?:esta|la) (?:pagina|pestana|web)(?: actual)? {side}", "current"),
+                (r"(?:cierra|quita|oculta) (?:la )?(?:vista dividida|vista lateral|pagina de al lado|"
+                 r"pantalla dividida)", "close"),
+                (r"(?:abre|muestra|activa) (?:la )?(?:vista dividida|vista lateral|pantalla dividida)", "show"),
+            ],
+        }]
+
+    def _assistant_run(self, arg, done):
+        verb, _, rest = (arg or "").strip().partition(" ")
+        verb, rest = verb.lower(), rest.strip()
+        tabs = getattr(getattr(self.browser, "tab_manager", None), "tabs", None)
+        if verb == "close":
+            self.hide_split_view()
+            done(True, tr("Vista dividida cerrada."), "")
+        elif verb == "show":
+            self.show_split_view()
+            done(True, tr("Vista dividida abierta."), "")
+        elif verb in ("tab", "current"):
+            if tabs is None:
+                done(False, tr("No hay pestañas."), "")
+                return
+            if verb == "current":
+                index = tabs.currentIndex()
+            else:
+                key = rest.lower()
+                number = int(key) if key.isdigit() else self._NUMBERS.get(
+                    key.replace("é", "e").replace("á", "a"), 0)
+                index = number - 1
+            if not 0 <= index < tabs.count():
+                done(False, tr("No existe la pestaña {n}.", n=rest or "?"),
+                     f"[Browser] There are {tabs.count()} tabs.")
+                return
+            self.open_tab_in_split_view(index)
+            title = (tabs.tabText(index) or "").strip()[:60]
+            done(True, tr("Mostrando «{title}» al lado.", title=title or index + 1), "")
+        elif verb == "url" and rest:
+            url = rest if "://" in rest else "https://" + rest
+            self.split_view_widget.load_url(url)
+            if not self.split_view_visible:
+                self.show_split_view()
+            done(True, tr("Abriendo {url} al lado.", url=url), "")
+        else:
+            done(False, tr("Orden no válida para la vista dividida: {arg}", arg=arg),
+                 "[Browser] Unknown <split> command. Use tab N, current, url, close or show.")
     def open_tab_in_split_view(self, tab_index):
         """Open the specified tab URL in split view"""
         try:

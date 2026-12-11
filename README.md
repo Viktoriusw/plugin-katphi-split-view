@@ -5,7 +5,7 @@ Plugin gratuito para el navegador [Katphi](https://katphi.com).
 | | |
 |---|---|
 | Identificador | `split_view` |
-| Versión | 2.1.1 |
+| Versión | 2.1.2 |
 | Tipo | Gratuito (incluido en el navegador) |
 | Navegador mínimo | 1.0.0 |
 
