@@ -5,10 +5,13 @@
   "version": "2.1.2",
   "author": "Katphi Team",
   "category": "productivity",
-  "tags": ["split", "view", "productivity", "multitasking"],
+  "tags": [
+    "split",
+    "view",
+    "productivity",
+    "multitasking"
+  ],
   "price": 0,
-  "currency": "USD",
-  "billing_cycle": "free",
   "trial_days": 0,
   "features": [
     "Vista web secundaria independiente",
@@ -23,7 +26,10 @@
   "premium": false,
   "icon": "⫿",
   "screenshots": [],
-  "permissions": ["toolbar", "ui_modification"],
+  "permissions": [
+    "toolbar",
+    "ui_modification"
+  ],
   "min_browser_version": "1.0.0",
   "max_browser_version": "999.0.0",
   "changelog": {
@@ -32,4 +38,3 @@
     "1.0.0": "Versión inicial"
   }
 }
-
